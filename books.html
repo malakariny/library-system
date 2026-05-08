@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>All Books — Bibliotheca</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-icon">📚</span>
+      <span class="logo-text">Bibliotheca</span>
+    </div>
+    <nav class="nav">
+      <a href="index.html" class="nav-link">🏠 Dashboard</a>
+      <a href="books.html" class="nav-link active">📖 All Books</a>
+      <a href="borrow.html" class="nav-link">🔄 Borrow / Return</a>
+      <a href="search.html" class="nav-link">🔍 Search</a>
+    </nav>
+    <div class="sidebar-footer">Library v1.0</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1 class="page-title">All Books</h1>
+      <p class="page-sub">Manage your library collection</p>
+    </header>
+
+<!-- ADD BOOK FORM -->
+<section class="section">
+  <h2 class="section-title">Add New Book</h2>
+  <div class="form-box">
+    <div id="add-alert" class="alert alert-success">✅ Book added successfully!</div>
+    <div class="form-group">
+      <label class="form-label">Book Title *</label>
+      <input class="form-input" id="inp-title" type="text" placeholder="e.g. The Alchemist" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Author *</label>
+      <input class="form-input" id="inp-author" type="text" placeholder="e.g. Paulo Coelho" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Genre</label>
+      <input class="form-input" id="inp-genre" type="text" placeholder="e.g. Fiction, History …" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Year Published</label>
+      <input class="form-input" id="inp-year" type="number" placeholder="e.g. 2001" min="1000" max="2099" />
+    </div>
+    <button class="btn btn-primary" onclick="handleAdd()">➕ Add Book</button>
+  </div>
+</section>
+
+<!-- BOOK LIST TABLE -->
+<section class="section">
+  <h2 class="section-title">Library Collection</h2>
+  <div id="del-alert" class="alert alert-error" style="max-width:600px">🗑 Book deleted.</div>
+  <div style="overflow-x:auto; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);">
+    <table class="book-table">
+      <thead>
+        <tr>
+          <th>Cover</th>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Genre</th>
+          <th>Year</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="book-tbody">
+        <tr><td colspan="7" style="color:var(--text-muted);padding:20px">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+  </main>
+
+  <script src="data.js"></script>
+
+  <script>
+    function renderTable() {
+      const books = getBooks();
+      const tbody = document.getElementById('book-tbody');
+      if (books.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="color:var(--text-muted);padding:20px">No books yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = books.map(b => `
+        <tr>
+          <td style="font-size:1.4rem">${b.cover}</td>
+          <td><strong>${b.title}</strong></td>
+          <td>${b.author}</td>
+          <td><span class="badge badge-gold">${b.genre}</span></td>
+          <td>${b.year}</td>
+          <td><span class="badge ${b.borrowed ? 'badge-red' : 'badge-green'}">${b.borrowed ? '🔄 ' + b.borrower : '✅ Available'}</span></td>
+          <td>
+            <button class="btn btn-danger" style="font-size:.78rem;padding:6px 12px"
+              onclick="handleDelete(${b.id})">🗑 Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function handleAdd() {
+      const title  = document.getElementById('inp-title').value;
+      const author = document.getElementById('inp-author').value;
+      const genre  = document.getElementById('inp-genre').value;
+      const year   = document.getElementById('inp-year').value;
+      if (!title || !author) { alert('Title and Author are required!'); return; }
+      addBook(title, author, genre, year);
+      ['inp-title','inp-author','inp-genre','inp-year'].forEach(id => document.getElementById(id).value = '');
+      const al = document.getElementById('add-alert');
+      al.classList.add('show');
+      setTimeout(() => al.classList.remove('show'), 2500);
+      renderTable();
+    }
+
+    function handleDelete(id) {
+      if (!confirm('Are you sure you want to delete this book?')) return;
+      deleteBook(id);
+      const al = document.getElementById('del-alert');
+      al.classList.add('show');
+      setTimeout(() => al.classList.remove('show'), 2500);
+      renderTable();
+    }
+
+    renderTable();
+  </script>
+
+</body>
+</html>

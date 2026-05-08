@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Borrow & Return — Bibliotheca</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-icon">📚</span>
+      <span class="logo-text">Bibliotheca</span>
+    </div>
+    <nav class="nav">
+      <a href="index.html"  class="nav-link">🏠 Dashboard</a>
+      <a href="books.html"  class="nav-link">📖 All Books</a>
+      <a href="borrow.html" class="nav-link active">🔄 Borrow / Return</a>
+      <a href="search.html" class="nav-link">🔍 Search</a>
+    </nav>
+    <div class="sidebar-footer">Library v1.0</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1 class="page-title">Borrow & Return</h1>
+      <p class="page-sub">Track book lending in your library</p>
+    </header>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:28px; max-width:900px">
+
+  <!-- BORROW -->
+  <section class="section">
+    <h2 class="section-title">Borrow a Book</h2>
+    <div class="form-box">
+      <div id="borrow-alert" class="alert"></div>
+      <div class="form-group">
+        <label class="form-label">Select Available Book</label>
+        <select class="form-select" id="borrow-select"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Borrower Name *</label>
+        <input class="form-input" id="borrower-name" type="text" placeholder="e.g. Ahmed Hassan" />
+      </div>
+      <button class="btn btn-primary" onclick="handleBorrow()">🔄 Borrow Book</button>
+    </div>
+  </section>
+
+  <!-- RETURN -->
+  <section class="section">
+    <h2 class="section-title">Return a Book</h2>
+    <div class="form-box">
+      <div id="return-alert" class="alert"></div>
+      <div class="form-group">
+        <label class="form-label">Select Borrowed Book</label>
+        <select class="form-select" id="return-select"></select>
+      </div>
+      <button class="btn btn-ghost" onclick="handleReturn()">↩️ Return Book</button>
+    </div>
+  </section>
+</div>
+
+<!-- CURRENTLY BORROWED -->
+<section class="section" style="margin-top:8px">
+  <h2 class="section-title">Currently Borrowed</h2>
+  <div style="overflow-x:auto; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); max-width:720px">
+    <table class="book-table">
+      <thead>
+        <tr><th>Book</th><th>Author</th><th>Borrowed By</th><th>Status</th></tr>
+      </thead>
+      <tbody id="borrowed-tbody">
+        <tr><td colspan="4" style="color:var(--text-muted);padding:20px">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+  </main>
+
+  <script src="data.js"></script>
+
+  <script>
+    function populateSelects() {
+      const books = getBooks();
+      const available = books.filter(b => !b.borrowed);
+      const borrowed  = books.filter(b => b.borrowed);
+
+      const bSel = document.getElementById('borrow-select');
+      bSel.innerHTML = available.length
+        ? available.map(b => `<option value="${b.id}">${b.cover} ${b.title}</option>`).join('')
+        : '<option value="">No available books</option>';
+
+      const rSel = document.getElementById('return-select');
+      rSel.innerHTML = borrowed.length
+        ? borrowed.map(b => `<option value="${b.id}">${b.cover} ${b.title} (${b.borrower})</option>`).join('')
+        : '<option value="">No borrowed books</option>';
+    }
+
+    function renderBorrowed() {
+      const borrowed = getBooks().filter(b => b.borrowed);
+      const tbody = document.getElementById('borrowed-tbody');
+      tbody.innerHTML = borrowed.length
+        ? borrowed.map(b => `
+            <tr>
+              <td><strong>${b.cover} ${b.title}</strong></td>
+              <td>${b.author}</td>
+              <td>👤 ${b.borrower}</td>
+              <td><span class="badge badge-red">Borrowed</span></td>
+            </tr>`).join('')
+        : '<tr><td colspan="4" style="color:var(--text-muted);padding:20px">No books currently borrowed.</td></tr>';
+    }
+
+    function showAlert(id, type, msg) {
+      const el = document.getElementById(id);
+      el.className = `alert alert-${type} show`;
+      el.textContent = msg;
+      setTimeout(() => { el.className = 'alert'; }, 2800);
+    }
+
+    function handleBorrow() {
+      const id   = parseInt(document.getElementById('borrow-select').value);
+      const name = document.getElementById('borrower-name').value;
+      if (!id)   { showAlert('borrow-alert','error','Please select a book.'); return; }
+      if (!name) { showAlert('borrow-alert','error','Borrower name is required.'); return; }
+      const ok = borrowBook(id, name);
+      if (ok) {
+        showAlert('borrow-alert','success','✅ Book borrowed successfully!');
+        document.getElementById('borrower-name').value = '';
+      } else {
+        showAlert('borrow-alert','error','❌ Could not borrow this book.');
+      }
+      populateSelects(); renderBorrowed();
+    }
+
+    function handleReturn() {
+      const id = parseInt(document.getElementById('return-select').value);
+      if (!id) { showAlert('return-alert','error','Please select a book.'); return; }
+      const ok = returnBook(id);
+      if (ok) showAlert('return-alert','success','↩️ Book returned successfully!');
+      else    showAlert('return-alert','error','❌ Could not return this book.');
+      populateSelects(); renderBorrowed();
+    }
+
+    populateSelects();
+    renderBorrowed();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Bibliotheca — Library System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0c14;--surface:#16151f;--surface2:#1e1d2a;--surface3:#252436;
+  --accent:#e8c468;--green:#52c788;--red:#e06c75;--blue:#7aa2f7;
+  --text:#e8e6f0;--muted:#7a7890;--border:rgba(255,255,255,0.07);
+  --r:14px;--shadow:0 8px 32px rgba(0,0,0,.5);--sidebar:230px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex}
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform .3s}
+.logo{display:flex;align-items:center;gap:10px;padding:26px 20px 22px;border-bottom:1px solid var(--border)}
+.logo-icon{font-size:1.7rem}
+.logo-text{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:900;color:var(--accent)}
+.nav{display:flex;flex-direction:column;gap:3px;padding:18px 10px;flex:1}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:9px;color:var(--muted);font-size:.88rem;font-weight:500;background:none;border:none;cursor:pointer;text-align:left;width:100%;transition:background .15s,color .15s}
+.nav-btn:hover{background:var(--surface2);color:var(--text)}
+.nav-btn.active{background:var(--accent);color:#0d0c14;font-weight:700}
+.sidebar-foot{padding:16px 20px;border-top:1px solid var(--border);font-size:.75rem;color:var(--muted)}
+/* MAIN */
+.main{margin-left:var(--sidebar);flex:1;padding:36px 40px;min-height:100vh}
+/* PAGES */
+.page{display:none}.page.active{display:block}
+/* TOPBAR */
+.topbar{margin-bottom:32px}
+.page-title{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--accent)}
+.page-sub{color:var(--muted);font-size:.88rem;margin-top:4px}
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:36px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px 20px;display:flex;align-items:center;gap:16px;box-shadow:var(--shadow);transition:transform .2s}
+.stat:hover{transform:translateY(-3px)}
+.stat-icon{font-size:1.9rem}
+.stat-num{display:block;font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;color:var(--accent);line-height:1}
+.stat-label{font-size:.75rem;color:var(--muted);margin-top:3px}
+/* SECTION */
+.sec{margin-bottom:36px}
+.sec-title{font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:18px;border-left:3px solid var(--accent);padding-left:12px}
+/* BOOK GRID */
+.book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.bcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 14px;text-align:center;transition:transform .2s,box-shadow .2s}
+.bcard:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.bcard.bst{border-color:rgba(224,108,117,.3)}
+.bcover{font-size:2.2rem;margin-bottom:10px}
+.btitle{font-family:'Playfair Display',serif;font-size:.9rem;font-weight:700;line-height:1.3;margin-bottom:3px}
+.bauthor{font-size:.75rem;color:var(--muted);margin-bottom:8px}
+/* TABLE */
+.tbl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow-x:auto;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:12px 16px;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;border-bottom:1px solid var(--border)}
+td{padding:13px 16px;font-size:.86rem;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface2)}
+/* BADGES */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.bg{background:rgba(82,199,136,.12);color:var(--green);border:1px solid rgba(82,199,136,.25)}
+.br{background:rgba(224,108,117,.12);color:var(--red);border:1px solid rgba(224,108,117,.25)}
+.ba{background:rgba(232,196,104,.12);color:var(--accent);border:1px solid rgba(232,196,104,.25)}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;border:none;font-family:'DM Sans',sans-serif;font-size:.84rem;font-weight:600;cursor:pointer;transition:opacity .18s,transform .12s}
+.btn:hover{opacity:.85;transform:translateY(-1px)}.btn:active{transform:translateY(0)}
+.btn-p{background:var(--accent);color:#0d0c14}
+.btn-d{background:var(--red);color:#fff}
+.btn-g{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-b{background:var(--blue);color:#0d0c14}
+/* FORM */
+.fbox{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:26px;box-shadow:var(--shadow)}
+.fgroup{margin-bottom:16px}
+.flabel{display:block;font-size:.78rem;color:var(--muted);margin-bottom:6px;font-weight:500}
+.finput,.fselect{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 13px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;transition:border-color .18s}
+.finput:focus,.fselect:focus{border-color:var(--accent)}
+.fselect option{background:var(--surface2)}
+/* SEARCH */
+.search-wrap{position:relative}
+.search-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none}
+.sinput{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:11px 13px 11px 40px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;transition:border-color .18s}
+.sinput:focus{border-color:var(--accent)}
+/* ALERT */
+.alert{padding:11px 16px;border-radius:8px;font-size:.84rem;margin-bottom:16px;display:none}
+.alert.show{display:block}
+.alert-ok{background:rgba(82,199,136,.1);color:var(--green);border:1px solid rgba(82,199,136,.25)}
+.alert-err{background:rgba(224,108,117,.1);color:var(--red);border:1px solid rgba(224,108,117,.25)}
+/* MISC */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.empty{color:var(--muted);font-size:.88rem}
+.empty a{color:var(--accent);text-decoration:none;cursor:pointer}
+mark{background:rgba(232,196,104,.3);color:var(--accent);border-radius:3px;padding:0 2px}
+/* HAMBURGER */
+.ham{display:none;position:fixed;top:14px;left:14px;z-index:200;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer;font-size:1.1rem;color:var(--text)}
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;padding:70px 16px 20px}.ham{display:block}
+  .stats-grid{grid-template-columns:1fr 1fr}.two-col{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr}
+  .book-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+}
+</style>
+</head>
+<body>
+
+<button class="ham" onclick="toggleSidebar()">☰</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <span class="logo-icon">📚</span>
+    <span class="logo-text">Bibliotheca</span>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" onclick="go('dashboard',this)"><span>🏠</span> Dashboard</button>
+    <button class="nav-btn" onclick="go('books',this)"><span>📖</span> All Books</button>
+    <button class="nav-btn" onclick="go('borrow',this)"><span>🔄</span> Borrow / Return</button>
+    <button class="nav-btn" onclick="go('search',this)"><span>🔍</span> Search</button>
+  </nav>
+  <div class="sidebar-foot">Bibliotheca v1.0 · Library System</div>
+</aside>
+
+<main class="main">
+
+  <!-- DASHBOARD -->
+
+  <div class="page active" id="page-dashboard">
+    <div class="topbar"><h1 class="page-title">Dashboard</h1><p class="page-sub">Welcome back to your library</p></div>
+    <div class="stats-grid">
+      <div class="stat"><div class="stat-icon">📚</div><div><span class="stat-num" id="d-total">0</span><span class="stat-label">Total Books</span></div></div>
+      <div class="stat"><div class="stat-icon">✅</div><div><span class="stat-num" id="d-avail">0</span><span class="stat-label">Available</span></div></div>
+      <div class="stat"><div class="stat-icon">🔄</div><div><span class="stat-num" id="d-borrow">0</span><span class="stat-label">Borrowed</span></div></div>
+    </div>
+    <div class="sec">
+      <div class="sec-title">Recently Added Books</div>
+      <div class="book-grid" id="dash-grid"></div>
+    </div>
+  </div>
+
+  <!-- ALL BOOKS -->
+
+  <div class="page" id="page-books">
+    <div class="topbar"><h1 class="page-title">All Books</h1><p class="page-sub">Manage your library collection</p></div>
+    <div class="sec">
+      <div class="sec-title">Add New Book</div>
+      <div class="fbox" style="max-width:500px">
+        <div class="alert alert-ok"  id="add-ok">✅ Book added successfully!</div>
+        <div class="alert alert-err" id="add-err"></div>
+        <div class="fgroup"><label class="flabel">Book Title *</label><input class="finput" id="f-title" type="text" placeholder="e.g. The Alchemist"/></div>
+        <div class="fgroup"><label class="flabel">Author *</label><input class="finput" id="f-author" type="text" placeholder="e.g. Paulo Coelho"/></div>
+        <div class="fgroup"><label class="flabel">Genre</label><input class="finput" id="f-genre" type="text" placeholder="e.g. Fiction, History…"/></div>
+        <div class="fgroup"><label class="flabel">Year Published</label><input class="finput" id="f-year" type="number" placeholder="e.g. 2001" min="1000" max="2099"/></div>
+        <button class="btn btn-p" onclick="handleAdd()">➕ Add Book</button>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-title">Library Collection</div>
+      <div class="alert alert-err" id="del-msg">🗑 Book deleted.</div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th></th><th>Title</th><th>Author</th><th>Genre</th><th>Year</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="books-tbody"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- BORROW / RETURN -->
+
+  <div class="page" id="page-borrow">
+    <div class="topbar"><h1 class="page-title">Borrow &amp; Return</h1><p class="page-sub">Track book lending in your library</p></div>
+    <div class="two-col" style="max-width:820px;margin-bottom:32px">
+      <div class="sec">
+        <div class="sec-title">Borrow a Book</div>
+        <div class="fbox">
+          <div class="alert alert-ok"  id="borrow-ok"></div>
+          <div class="alert alert-err" id="borrow-err"></div>
+          <div class="fgroup"><label class="flabel">Select Available Book</label><select class="fselect" id="borrow-sel"></select></div>
+          <div class="fgroup"><label class="flabel">Borrower Name *</label><input class="finput" id="borrower-name" type="text" placeholder="e.g. Ahmed Hassan"/></div>
+          <button class="btn btn-b" onclick="handleBorrow()">🔄 Borrow Book</button>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-title">Return a Book</div>
+        <div class="fbox">
+          <div class="alert alert-ok"  id="return-ok"></div>
+          <div class="alert alert-err" id="return-err"></div>
+          <div class="fgroup"><label class="flabel">Select Borrowed Book</label><select class="fselect" id="return-sel"></select></div>
+          <button class="btn btn-g" onclick="handleReturn()" style="margin-top:8px">↩️ Return Book</button>
+        </div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-title">Currently Borrowed</div>
+      <div class="tbl-wrap" style="max-width:680px">
+        <table><thead><tr><th>Book</th><th>Author</th><th>Borrowed By</th><th>Status</th></tr></thead>
+        <tbody id="borrowed-tbody"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+
+  <div class="page" id="page-search">
+    <div class="topbar"><h1 class="page-title">Search Books</h1><p class="page-sub">Find by title, author, or genre</p></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+      <div class="search-wrap" style="flex:1;min-width:200px">
+        <span class="search-ico">🔍</span>
+        <input class="sinput" id="sq" type="text" placeholder="Search title, author, genre…" oninput="doSearch()"/>
+      </div>
+      <select class="fselect" id="sf" onchange="doSearch()" style="width:160px">
+        <option value="all">All Books</option>
+        <option value="available">Available Only</option>
+        <option value="borrowed">Borrowed Only</option>
+      </select>
+    </div>
+    <p id="scount" style="color:var(--muted);font-size:.8rem;margin-bottom:16px"></p>
+    <div class="book-grid" id="search-grid"></div>
+  </div>
+
+</main>
+
+<script>
+// ── DATA ──────────────────────────────────────
+var KEY='bibliotheca_v1';
+var COVERS=['📗','📘','📙','📕','📓','📔'];
+
+function seed(){
+  var d=[
+    {id:1,title:'The Great Gatsby',author:'F. Scott Fitzgerald',genre:'Classic',year:1925,borrowed:false,borrower:'',cover:'📗'},
+    {id:2,title:'1984',author:'George Orwell',genre:'Dystopian',year:1949,borrowed:true,borrower:'Ahmed',cover:'📕'},
+    {id:3,title:'To Kill a Mockingbird',author:'Harper Lee',genre:'Fiction',year:1960,borrowed:false,borrower:'',cover:'📘'},
+    {id:4,title:'The Alchemist',author:'Paulo Coelho',genre:'Adventure',year:1988,borrowed:false,borrower:'',cover:'📙'},
+    {id:5,title:'Sapiens',author:'Yuval Noah Harari',genre:'History',year:2011,borrowed:true,borrower:'Sara',cover:'📓'}
+  ];
+  localStorage.setItem(KEY,JSON.stringify(d));
+  return d;
+}
+function load(){try{var r=localStorage.getItem(KEY);return r?JSON.parse(r):seed();}catch(e){return seed();}}
+function save(b){localStorage.setItem(KEY,JSON.stringify(b));}
+function getBooks(){return load();}
+
+function addBook(title,author,genre,year){
+  var b=load();
+  b.push({id:Date.now(),title:title.trim(),author:author.trim(),
+    genre:genre.trim()||'General',year:parseInt(year)||new Date().getFullYear(),
+    borrowed:false,borrower:'',cover:COVERS[Math.floor(Math.random()*COVERS.length)]});
+  save(b);
+}
+function deleteBook(id){save(load().filter(function(x){return x.id!==id;}));}
+function borrowBook(id,name){
+  var b=load(),book=null;
+  for(var i=0;i<b.length;i++){if(b[i].id===id){book=b[i];break;}}
+  if(!book||book.borrowed)return false;
+  book.borrowed=true;book.borrower=name.trim();save(b);return true;
+}
+function returnBook(id){
+  var b=load(),book=null;
+  for(var i=0;i<b.length;i++){if(b[i].id===id){book=b[i];break;}}
+  if(!book||!book.borrowed)return false;
+  book.borrowed=false;book.borrower='';save(b);return true;
+}
+function searchBooks(q){
+  var lq=q.toLowerCase();
+  return load().filter(function(b){
+    return b.title.toLowerCase().indexOf(lq)>=0||
+           b.author.toLowerCase().indexOf(lq)>=0||
+           b.genre.toLowerCase().indexOf(lq)>=0;
+  });
+}
+
+// ── UI ──────────────────────────────────────
+function go(name,btn){
+  var pages=document.querySelectorAll('.page');
+  for(var i=0;i<pages.length;i++) pages[i].classList.remove('active');
+  var btns=document.querySelectorAll('.nav-btn');
+  for(var i=0;i<btns.length;i++) btns[i].classList.remove('active');
+  document.getElementById('page-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+  document.getElementById('sidebar').classList.remove('open');
+  if(name==='dashboard') renderDash();
+  if(name==='books')     renderBooks();
+  if(name==='borrow')    renderBorrow();
+  if(name==='search')    doSearch();
+}
+
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');}
+
+function flash(id,type,msg){
+  var el=document.getElementById(id);
+  el.textContent=msg;
+  el.className='alert alert-'+type+' show';
+  setTimeout(function(){el.className='alert';},2600);
+}
+
+// ── DASHBOARD ──────────────────────────────────────
+function renderDash(){
+  var books=getBooks();
+  var borrow=books.filter(function(b){return b.borrowed;});
+  document.getElementById('d-total').textContent=books.length;
+  document.getElementById('d-avail').textContent=books.length-borrow.length;
+  document.getElementById('d-borrow').textContent=borrow.length;
+  var recent=books.slice(-6).reverse();
+  var grid=document.getElementById('dash-grid');
+  if(!recent.length){
+    grid.innerHTML='<p class="empty">No books yet. <a onclick="go(\'books\',document.querySelectorAll(\'.nav-btn\')[1])">Add some!</a></p>';
+    return;
+  }
+  grid.innerHTML=recent.map(function(b){
+    return '<div class="bcard'+(b.borrowed?' bst':'')+'"><div class="bcover">'+b.cover+'</div><div class="btitle">'+b.title+'</div><div class="bauthor">'+b.author+'</div><span class="badge '+(b.borrowed?'br':'bg')+'">'+(b.borrowed?'Borrowed':'Available')+'</span></div>';
+  }).join('');
+}
+
+// ── BOOKS ──────────────────────────────────────
+function renderBooks(){
+  var books=getBooks();
+  var tbody=document.getElementById('books-tbody');
+  if(!books.length){tbody.innerHTML='<tr><td colspan="7" style="color:var(--muted);padding:20px">No books yet.</td></tr>';return;}
+  tbody.innerHTML=books.map(function(b){
+    return '<tr><td style="font-size:1.3rem">'+b.cover+'</td><td><strong>'+b.title+'</strong></td><td>'+b.author+'</td><td><span class="badge ba">'+b.genre+'</span></td><td>'+b.year+'</td><td><span class="badge '+(b.borrowed?'br':'bg')+'">'+(b.borrowed?'🔄 '+b.borrower:'✅ Available')+'</span></td><td><button class="btn btn-d" style="font-size:.75rem;padding:6px 11px" onclick="handleDelete('+b.id+')">🗑 Delete</button></td></tr>';
+  }).join('');
+}
+
+function handleAdd(){
+  var t=document.getElementById('f-title').value;
+  var a=document.getElementById('f-author').value;
+  if(!t.trim()||!a.trim()){flash('add-err','err','⚠️ Title and Author are required.');return;}
+  addBook(t,a,document.getElementById('f-genre').value,document.getElementById('f-year').value);
+  document.getElementById('f-title').value='';
+  document.getElementById('f-author').value='';
+  document.getElementById('f-genre').value='';
+  document.getElementById('f-year').value='';
+  flash('add-ok','ok','✅ Book added successfully!');
+  renderBooks();
+}
+
+function handleDelete(id){
+  if(!confirm('Delete this book?'))return;
+  deleteBook(id);
+  flash('del-msg','err','🗑 Book deleted.');
+  renderBooks();
+}
+
+// ── BORROW / RETURN ──────────────────────────────────────
+function renderBorrow(){
+  var books=getBooks();
+  var avail=books.filter(function(b){return !b.borrowed;});
+  var borrow=books.filter(function(b){return b.borrowed;});
+
+  var bSel=document.getElementById('borrow-sel');
+  bSel.innerHTML=avail.length
+    ?avail.map(function(b){return '<option value="'+b.id+'">'+b.cover+' '+b.title+'</option>';}).join('')
+    :'<option value="">No available books</option>';
+
+  var rSel=document.getElementById('return-sel');
+  rSel.innerHTML=borrow.length
+    ?borrow.map(function(b){return '<option value="'+b.id+'">'+b.cover+' '+b.title+' ('+b.borrower+')</option>';}).join('')
+    :'<option value="">No borrowed books</option>';
+
+  var tbody=document.getElementById('borrowed-tbody');
+  tbody.innerHTML=borrow.length
+    ?borrow.map(function(b){
+        return '<tr><td><strong>'+b.cover+' '+b.title+'</strong></td><td>'+b.author+'</td><td>👤 '+b.borrower+'</td><td><span class="badge br">Borrowed</span></td></tr>';
+      }).join('')
+    :'<tr><td colspan="4" style="color:var(--muted);padding:20px">No books currently borrowed.</td></tr>';
+}
+
+function handleBorrow(){
+  var id=parseInt(document.getElementById('borrow-sel').value);
+  var name=document.getElementById('borrower-name').value;
+  if(!id){flash('borrow-err','err','⚠️ Please select a book.');return;}
+  if(!name.trim()){flash('borrow-err','err','⚠️ Borrower name is required.');return;}
+  if(borrowBook(id,name)){
+    flash('borrow-ok','ok','✅ Book borrowed successfully!');
+    document.getElementById('borrower-name').value='';
+  }else{flash('borrow-err','err','❌ Could not borrow this book.');}
+  renderBorrow();
+}
+
+function handleReturn(){
+  var id=parseInt(document.getElementById('return-sel').value);
+  if(!id){flash('return-err','err','⚠️ Please select a book.');return;}
+  if(returnBook(id))flash('return-ok','ok','↩️ Book returned successfully!');
+  else flash('return-err','err','❌ Could not return this book.');
+  renderBorrow();
+}
+
+// ── SEARCH ──────────────────────────────────────
+function doSearch(){
+  var q=(document.getElementById('sq')||{}).value||'';
+  var sf=(document.getElementById('sf')||{}).value||'all';
+  var res=q.trim()?searchBooks(q):getBooks();
+  if(sf==='available') res=res.filter(function(b){return !b.borrowed;});
+  if(sf==='borrowed')  res=res.filter(function(b){return  b.borrowed;});
+  document.getElementById('scount').textContent=res.length+' book'+(res.length!==1?'s':'')+' found';
+  var grid=document.getElementById('search-grid');
+  if(!res.length){grid.innerHTML='<p class="empty">No books match your search.</p>';return;}
+  grid.innerHTML=res.map(function(b){
+    return '<div class="bcard'+(b.borrowed?' bst':'')+'"><div class="bcover">'+b.cover+'</div><div class="btitle">'+hl(b.title,q)+'</div><div class="bauthor">'+hl(b.author,q)+'</div><div style="font-size:.72rem;color:var(--muted);margin-bottom:7px">'+b.year+' · <span style="color:var(--accent)">'+hl(b.genre,q)+'</span></div><span class="badge '+(b.borrowed?'br':'bg')+'">'+(b.borrowed?'🔄 '+b.borrower:'✅ Available')+'</span></div>';
+  }).join('');
+}
+
+function hl(text,q){
+  if(!q.trim())return text;
+  var re=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+  return text.replace(re,'<mark>$1</mark>');
+}
+
+// ── INIT ──────────────────────────────────────
+renderDash();
+</script>
+
+</body>
+</html>
